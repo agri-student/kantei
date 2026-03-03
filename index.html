@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>農業鑑定競技 クイズアプリ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soil: #3d2b1f;
+    --earth: #6b4c35;
+    --clay: #a0714f;
+    --straw: #d4a843;
+    --leaf: #4a7c3f;
+    --moss: #2d5a27;
+    --sprout: #8bc34a;
+    --sky: #b8d4e8;
+    --cream: #faf5ec;
+    --parchment: #f0e6d3;
+    --ink: #1a1208;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(74, 124, 63, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(212, 168, 67, 0.08) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23a0714f' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    font-family: 'Noto Serif JP', serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* HEADER */
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--soil) 0%, var(--earth) 50%, var(--moss) 100%);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(61,43,31,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--straw), var(--sprout), var(--straw));
+  }
+  .header-icon { font-size: 2.4rem; }
+  .header-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--cream);
+    letter-spacing: 0.15em;
+    line-height: 1.3;
+  }
+  .header-subtitle {
+    font-size: 0.75rem;
+    color: rgba(250,245,236,0.7);
+    letter-spacing: 0.2em;
+    margin-top: 2px;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(250,245,236,0.15);
+    border: 1px solid rgba(250,245,236,0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.7rem;
+    color: var(--straw);
+    letter-spacing: 0.1em;
+  }
+
+  /* MAIN */
+  main {
+    width: 100%;
+    max-width: 860px;
+    padding: 40px 24px 60px;
+    flex: 1;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .controls label {
+    font-size: 0.8rem;
+    color: var(--earth);
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  select {
+    padding: 8px 14px;
+    border: 2px solid var(--clay);
+    border-radius: 8px;
+    background: white;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: var(--soil);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--leaf); }
+
+  .btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.08em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--leaf), var(--moss));
+    color: white;
+    box-shadow: 0 3px 12px rgba(45,90,39,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(45,90,39,0.45); }
+  .btn-secondary {
+    background: var(--parchment);
+    color: var(--earth);
+    border: 2px solid var(--clay);
+  }
+  .btn-secondary:hover { background: var(--straw); color: white; border-color: var(--straw); }
+  .btn-review {
+    background: linear-gradient(135deg, var(--straw), #c4922e);
+    color: white;
+    box-shadow: 0 3px 12px rgba(196,146,46,0.35);
+  }
+  .btn-review:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(196,146,46,0.45); }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: rgba(160,113,79,0.15);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--leaf), var(--sprout));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .progress-bar.review-mode {
+    background: linear-gradient(90deg, var(--straw), #e8c547);
+  }
+  .progress-text {
+    font-size: 0.75rem;
+    color: var(--clay);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* REVIEW MODE BANNER */
+  .review-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(196,146,46,0.1));
+    border: 1px solid rgba(212,168,67,0.4);
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    color: var(--earth);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .review-banner.visible { display: flex; }
+  .review-banner-icon { font-size: 1.2rem; }
+  .review-banner-text { flex: 1; }
+  .review-banner-text strong { color: var(--soil); }
+
+  /* QUIZ CARD */
+  .quiz-card {
+    background: white;
+    border: 1px solid rgba(160,113,79,0.2);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 8px 32px rgba(61,43,31,0.08);
+    animation: fadeUp 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--straw), var(--leaf), var(--sprout));
+  }
+  .quiz-card.review-mode::before {
+    background: linear-gradient(90deg, var(--straw), #e8c547, var(--straw));
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-category {
+    display: inline-block;
+    background: var(--parchment);
+    border: 1px solid var(--clay);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    color: var(--earth);
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+  }
+  .quiz-question {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.8;
+    color: var(--soil);
+    margin-bottom: 8px;
+  }
+  .quiz-image {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 16px 0;
+    border: 1px solid rgba(160,113,79,0.2);
+  }
+  .quiz-hint {
+    font-size: 0.78rem;
+    color: var(--clay);
+    margin-bottom: 24px;
+    padding: 8px 12px;
+    background: var(--parchment);
+    border-left: 3px solid var(--straw);
+    border-radius: 0 6px 6px 0;
+  }
+  .prev-answer-note {
+    font-size: 0.78rem;
+    color: #c0392b;
+    margin-bottom: 16px;
+    padding: 8px 12px;
+    background: rgba(192,57,43,0.06);
+    border-left: 3px solid #c0392b;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .option-btn {
+    padding: 14px 18px;
+    border: 2px solid rgba(160,113,79,0.3);
+    border-radius: 10px;
+    background: white;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.88rem;
+    color: var(--soil);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--leaf);
+    background: rgba(74,124,63,0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(74,124,63,0.15);
+  }
+  .option-btn .opt-label {
+    background: var(--parchment);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--earth);
+    flex-shrink: 0;
+  }
+  .option-btn.correct {
+    border-color: var(--leaf);
+    background: rgba(74,124,63,0.08);
+    color: var(--moss);
+  }
+  .option-btn.correct .opt-label {
+    background: var(--leaf);
+    color: white;
+  }
+  .option-btn.wrong {
+    border-color: #c0392b;
+    background: rgba(192,57,43,0.06);
+    color: #7b241c;
+  }
+  .option-btn.wrong .opt-label {
+    background: #c0392b;
+    color: white;
+  }
+  .option-btn:disabled { cursor: default; }
+
+  /* EXPLANATION */
+  .explanation {
+    display: none;
+    animation: fadeUp 0.35s ease;
+  }
+  .explanation.visible { display: block; }
+  .explanation-box {
+    background: linear-gradient(135deg, rgba(74,124,63,0.06), rgba(45,90,39,0.04));
+    border: 1px solid rgba(74,124,63,0.25);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+  .explanation-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .explanation-icon { font-size: 1.4rem; }
+  .explanation-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--moss);
+  }
+  .answer-badge {
+    margin-left: auto;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .answer-badge.correct-badge { background: rgba(74,124,63,0.15); color: var(--moss); border: 1px solid rgba(74,124,63,0.3); }
+  .answer-badge.wrong-badge   { background: rgba(192,57,43,0.1);  color: #c0392b;    border: 1px solid rgba(192,57,43,0.25); }
+  .explanation-text {
+    font-size: 0.9rem;
+    line-height: 1.85;
+    color: var(--soil);
+  }
+  .explanation-text strong { color: var(--moss); }
+  .keywords {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .keyword-tag {
+    padding: 3px 10px;
+    background: rgba(212,168,67,0.15);
+    border: 1px solid rgba(212,168,67,0.4);
+    border-radius: 4px;
+    font-size: 0.72rem;
+    color: var(--earth);
+  }
+  .next-btn-wrap {
+    margin-top: 20px;
+    text-align: right;
+  }
+
+  /* RESULT */
+  .result-card {
+    background: white;
+    border-radius: 16px;
+    padding: 48px 40px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(61,43,31,0.1);
+    animation: fadeUp 0.5s ease;
+  }
+  .result-icon { font-size: 4rem; margin-bottom: 16px; }
+  .result-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--soil);
+    margin-bottom: 12px;
+  }
+  .result-score {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--leaf);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-total { font-size: 0.9rem; color: var(--clay); margin-bottom: 28px; }
+  .result-message {
+    font-size: 1rem;
+    color: var(--earth);
+    line-height: 1.8;
+    margin-bottom: 32px;
+    padding: 16px 24px;
+    background: var(--parchment);
+    border-radius: 10px;
+  }
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 32px;
+  }
+  .breakdown-item { text-align: center; }
+  .breakdown-num { font-size: 1.8rem; font-weight: 700; }
+  .breakdown-num.c { color: var(--leaf); }
+  .breakdown-num.w { color: #c0392b; }
+  .breakdown-label { font-size: 0.72rem; color: var(--clay); letter-spacing: 0.1em; }
+
+  /* WRONG LIST in result */
+  .wrong-list {
+    text-align: left;
+    margin: 0 auto 28px;
+    max-width: 600px;
+  }
+  .wrong-list-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--soil);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(160,113,79,0.2);
+  }
+  .wrong-list-item {
+    padding: 10px 14px;
+    background: rgba(192,57,43,0.04);
+    border: 1px solid rgba(192,57,43,0.12);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--soil);
+  }
+  .wrong-list-item .wrong-q-num {
+    font-weight: 600;
+    color: #c0392b;
+    margin-right: 6px;
+  }
+  .wrong-list-item .wrong-your-answer {
+    font-size: 0.78rem;
+    color: var(--clay);
+    margin-top: 4px;
+  }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 60px 0;
+  }
+  .loading.visible { display: block; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid rgba(74,124,63,0.2);
+    border-top-color: var(--leaf);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 0.9rem;
+    color: var(--clay);
+    letter-spacing: 0.12em;
+  }
+
+  /* START SCREEN */
+  .start-screen {
+    text-align: center;
+    padding: 48px 24px;
+  }
+  .start-icon { font-size: 5rem; margin-bottom: 24px; }
+  .start-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--soil);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .start-desc {
+    font-size: 0.92rem;
+    color: var(--earth);
+    line-height: 1.9;
+    max-width: 520px;
+    margin: 0 auto 36px;
+  }
+  .category-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .cat-chip {
+    padding: 6px 16px;
+    background: var(--parchment);
+    border: 1px solid var(--clay);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: var(--earth);
+    letter-spacing: 0.05em;
+  }
+  .start-settings {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 600px) {
+    .options { grid-template-columns: 1fr; }
+    .quiz-card { padding: 24px 20px; }
+    .quiz-question { font-size: 1.05rem; }
+    .result-breakdown { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🌾</div>
+  <div>
+    <div class="header-title">農業鑑定競技 学習クイズ</div>
+    <div class="header-subtitle">Agricultural Appraisal Quiz for Educators</div>
+  </div>
+  <div class="header-badge">教員研修用</div>
+</header>
+
+<main>
+  <div id="startScreen" class="start-screen">
+    <div class="start-icon">🌱</div>
+    <div class="start-title">農業の知識を深めよう</div>
+    <div class="start-desc">
+      農業鑑定競技に出題される形式で、作物・土壌・農薬・農業機械など幅広い分野の問題に挑戦できます。
+      AIが問題・選択肢・詳しい解説を自動生成します。
+    </div>
+    <div class="category-grid">
+      <span class="cat-chip">🌾 作物・栽培</span>
+      <span class="cat-chip">🪱 土壌・肥料</span>
+      <span class="cat-chip">🐛 病害虫・農薬</span>
+      <span class="cat-chip">🚜 農業機械</span>
+      <span class="cat-chip">🌳 果樹・園芸</span>
+      <span class="cat-chip">🐄 畜産・農業経営</span>
+    </div>
+    <div class="start-settings">
+      <label>分野：</label>
+      <select id="categorySelect">
+        <option value="random">ランダム（全分野）</option>
+        <option value="crop">作物・栽培</option>
+        <option value="soil">土壌・肥料</option>
+        <option value="pest">病害虫・農薬</option>
+        <option value="machine">農業機械</option>
+        <option value="horticulture">果樹・園芸</option>
+        <option value="livestock">畜産・農業経営</option>
+      </select>
+      <label>問題数：</label>
+      <select id="countSelect">
+        <option value="5">5問</option>
+        <option value="10" selected>10問</option>
+        <option value="15">15問</option>
+      </select>
+      <label>難易度：</label>
+      <select id="levelSelect">
+        <option value="basic">基礎</option>
+        <option value="standard" selected>標準</option>
+        <option value="advanced">上級</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()" style="font-size:1.05rem;padding:14px 40px;">
+      🌿 クイズを開始する
+    </button>
+  </div>
+
+  <div id="quizArea" style="display:none;">
+    <div class="review-banner" id="reviewBanner">
+      <span class="review-banner-icon">📝</span>
+      <span class="review-banner-text"><strong>復習モード</strong> — 間違えた問題のみを再出題しています</span>
+    </div>
+    <div class="progress-text">
+      <span id="progressLabel">問題 1 / 10</span>
+      <span id="scoreLabel">正解: 0問</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">問題を生成中...</div>
+    </div>
+
+    <div id="questionCard" style="display:none;">
+      <div class="quiz-card" id="quizCard">
+        <span class="quiz-category" id="qCategory"></span>
+        <div class="quiz-question" id="qText"></div>
+        <div class="quiz-hint" id="qHint" style="display:none;"></div>
+        <div class="prev-answer-note" id="prevAnswerNote" style="display:none;"></div>
+        <div class="options" id="optionsGrid"></div>
+        <div class="explanation" id="explanation">
+          <div class="explanation-box">
+            <div class="explanation-header">
+              <span class="explanation-icon">📖</span>
+              <span class="explanation-title">解説</span>
+              <span class="answer-badge" id="answerBadge"></span>
+            </div>
+            <div class="explanation-text" id="explanationText"></div>
+            <div class="keywords" id="keywordsWrap"></div>
+          </div>
+          <div class="next-btn-wrap">
+            <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">次の問題へ →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultArea" style="display:none;"></div>
+</main>
+
+<script>
+const CATEGORY_LABELS = {
+  random: 'ランダム',
+  crop: '作物・栽培',
+  soil: '土壌・肥料',
+  pest: '病害虫・農薬',
+  machine: '農業機械',
+  horticulture: '果樹・園芸',
+  livestock: '畜産・農業経営'
+};
+
+let quizState = {
+  questions: [],
+  current: 0,
+  score: 0,
+  total: 10,
+  category: 'random',
+  level: 'standard',
+  answered: [],
+  isReviewMode: false,
+  reviewQuestions: []
+};
+
+async function callClaude(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+function buildPrompt(idx) {
+  const cat = quizState.category;
+  const level = quizState.level;
+  const catLabel = CATEGORY_LABELS[cat] || 'ランダム';
+  const levelMap = { basic: '基礎（農業高校入門レベル）', standard: '標準（農業鑑定競技レベル）', advanced: '上級（農業指導者レベル）' };
+  const catInstr = cat === 'random'
+    ? '作物・栽培、土壌・肥料、病害虫・農薬、農業機械、果樹・園芸、畜産・農業経営のいずれかからランダムに選んでください。'
+    : `分野は「${catLabel}」にしてください。`;
+
+  const usedTexts = quizState.questions.map(q => q.question).join(' | ');
+
+  return `あなたは農業鑑定競技の問題作成専門家です。
+以下の条件で農業鑑定競技形式のクイズを1問作成してください。
+
+【条件】
+- ${catInstr}
+- 難易度: ${levelMap[level]}
+- 形式: 4択選択問題
+- 実際の農業鑑定競技に出題されるような、実践的・専門的な内容
+${usedTexts ? `- 以下の問題とは重複しないこと: ${usedTexts.slice(0,200)}` : ''}
+
+【出力形式】（JSONのみ、コードブロック不要）
+{
+  "category": "分野名（例：作物・栽培）",
+  "question": "問題文（具体的で明確に）",
+  "hint": "ヒント（任意、なければ空文字）",
+  "options": ["選択肢A", "選択肢B", "選択肢C", "選択肢D"],
+  "answer": 0,
+  "explanation": "詳しい解説（200字程度。なぜその答えか、関連知識も含めて）",
+  "keywords": ["キーワード1", "キーワード2", "キーワード3"]
+}
+
+answerは正解の選択肢のインデックス（0-3）。必ずJSONのみを返してください。`;
+}
+
+async function startQuiz() {
+  quizState = {
+    questions: [],
+    current: 0,
+    score: 0,
+    total: parseInt(document.getElementById('countSelect').value),
+    category: document.getElementById('categorySelect').value,
+    level: document.getElementById('levelSelect').value,
+    answered: [],
+    isReviewMode: false,
+    reviewQuestions: []
+  };
+
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('reviewBanner').classList.remove('visible');
+  document.getElementById('progressBar').classList.remove('review-mode');
+  document.getElementById('quizCard').classList.remove('review-mode');
+
+  await loadAndShowQuestion();
+}
+
+function startReview(wrongItems) {
+  quizState.isReviewMode = true;
+  quizState.reviewQuestions = wrongItems.map(item => ({
+    ...item.question,
+    originalIndex: item.originalIndex,
+    previousAnswer: item.chosenAnswer
+  }));
+  quizState.questions = [];
+  quizState.current = 0;
+  quizState.score = 0;
+  quizState.total = quizState.reviewQuestions.length;
+  quizState.answered = [];
+
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('reviewBanner').classList.add('visible');
+  document.getElementById('progressBar').classList.add('review-mode');
+  document.getElementById('quizCard').classList.add('review-mode');
+
+  showReviewQuestion();
+}
+
+function showReviewQuestion() {
+  const idx = quizState.current;
+  const q = quizState.reviewQuestions[idx];
+  quizState.questions.push(q);
+  updateProgress();
+  renderQuestion(q);
+}
+
+async function loadAndShowQuestion() {
+  const idx = quizState.current;
+  updateProgress();
+  showLoading(true);
+  document.getElementById('questionCard').style.display = 'none';
+
+  try {
+    const raw = await callClaude(buildPrompt(idx));
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const q = JSON.parse(clean);
+    quizState.questions.push(q);
+    showLoading(false);
+    renderQuestion(q);
+  } catch(e) {
+    showLoading(false);
+    // Fallback question
+    const fallback = {
+      category: '作物・栽培',
+      question: '水稲の移植適期として最も適切な葉数はどれか。',
+      hint: '苗の大きさに注目しましょう',
+      options: ['1〜2葉期', '2〜2.5葉期', '3〜4葉期', '5〜6葉期'],
+      answer: 2,
+      explanation: '水稲の移植適期は3〜4葉期です。この時期は根の活着が良く、その後の生育が安定します。2葉期では苗が小さすぎて活着後の生育が遅れ、5葉期以上では老化苗となり活着率が低下します。',
+      keywords: ['移植適期', '葉齢', '活着', '水稲苗']
+    };
+    quizState.questions.push(fallback);
+    renderQuestion(fallback);
+  }
+}
+
+function renderQuestion(q) {
+  document.getElementById('qCategory').textContent = q.category;
+  document.getElementById('qText').textContent = q.question;
+
+  const hintEl = document.getElementById('qHint');
+  if (q.hint) {
+    hintEl.textContent = '💡 ヒント：' + q.hint;
+    hintEl.style.display = 'block';
+  } else {
+    hintEl.style.display = 'none';
+  }
+
+  // Show previous wrong answer in review mode
+  const prevNote = document.getElementById('prevAnswerNote');
+  if (quizState.isReviewMode && q.previousAnswer !== undefined) {
+    const labels = ['A', 'B', 'C', 'D'];
+    prevNote.textContent = '前回の解答：' + labels[q.previousAnswer] + '. ' + q.options[q.previousAnswer] + '（不正解）';
+    prevNote.style.display = 'block';
+  } else {
+    prevNote.style.display = 'none';
+  }
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('explanation').classList.remove('visible');
+  document.getElementById('questionCard').style.display = 'block';
+
+  // Animate
+  const card = document.getElementById('quizCard');
+  card.style.animation = 'none';
+  requestAnimationFrame(() => {
+    card.style.animation = 'fadeUp 0.4s ease';
+  });
+}
+
+function selectAnswer(chosen) {
+  const q = quizState.questions[quizState.current];
+  const correct = q.answer;
+  const isCorrect = chosen === correct;
+
+  if (isCorrect) quizState.score++;
+  quizState.answered.push({ chosen, correct: isCorrect });
+
+  // Style buttons
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === chosen && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Show explanation
+  const expEl = document.getElementById('explanation');
+  document.getElementById('explanationText').innerHTML = q.explanation.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+  const badge = document.getElementById('answerBadge');
+  if (isCorrect) {
+    badge.textContent = '✓ 正解！';
+    badge.className = 'answer-badge correct-badge';
+  } else {
+    badge.textContent = '✗ 不正解';
+    badge.className = 'answer-badge wrong-badge';
+  }
+
+  const kw = document.getElementById('keywordsWrap');
+  kw.innerHTML = '';
+  (q.keywords || []).forEach(k => {
+    const span = document.createElement('span');
+    span.className = 'keyword-tag';
+    span.textContent = k;
+    kw.appendChild(span);
+  });
+
+  const nextBtn = document.getElementById('nextBtn');
+  const isLast = quizState.current === quizState.total - 1;
+  nextBtn.textContent = isLast ? '結果を見る 🌾' : '次の問題へ →';
+
+  expEl.classList.add('visible');
+  updateProgress();
+}
+
+function nextQuestion() {
+  quizState.current++;
+  if (quizState.current >= quizState.total) {
+    showResult();
+    return;
+  }
+  if (quizState.isReviewMode) {
+    showReviewQuestion();
+  } else {
+    loadAndShowQuestion();
+  }
+}
+
+function updateProgress() {
+  const idx = quizState.current;
+  const total = quizState.total;
+  const pct = ((idx) / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `問題 ${idx + 1} / ${total}`;
+  document.getElementById('scoreLabel').textContent = `正解: ${quizState.score}問`;
+}
+
+function showLoading(v) {
+  document.getElementById('loading').classList.toggle('visible', v);
+}
+
+function getWrongItems() {
+  const wrongItems = [];
+  quizState.answered.forEach((a, i) => {
+    if (!a.correct) {
+      wrongItems.push({
+        originalIndex: i,
+        question: quizState.questions[i],
+        chosenAnswer: a.chosen
+      });
+    }
+  });
+  return wrongItems;
+}
+
+function showResult() {
+  document.getElementById('quizArea').style.display = 'none';
+  const res = document.getElementById('resultArea');
+  res.style.display = 'block';
+
+  const score = quizState.score;
+  const total = quizState.total;
+  const pct = Math.round((score / total) * 100);
+  const isReview = quizState.isReviewMode;
+  const wrongItems = getWrongItems();
+  const wrongCount = wrongItems.length;
+
+  let icon, title, msg;
+  if (isReview) {
+    if (pct === 100) { icon = '🎉'; title = '全問正解！'; msg = '復習の成果が出ました！間違えた問題をすべて正解できました。素晴らしい理解力です。'; }
+    else if (pct >= 70) { icon = '📈'; title = '復習の成果あり！'; msg = `前回間違えた問題のうち、多くを正解できました。残り${wrongCount}問をもう一度復習しましょう。`; }
+    else { icon = '📝'; title = 'もう少し復習しよう'; msg = 'まだ理解が不十分な問題があります。解説をよく読んで、もう一度チャレンジしましょう。'; }
+  } else {
+    if (pct >= 90) { icon = '🏆'; title = '優秀賞！'; msg = '素晴らしい結果です！農業鑑定競技でも上位入賞が期待できる実力です。この調子で知識を深めていきましょう。'; }
+    else if (pct >= 70) { icon = '🌾'; title = 'よくできました！'; msg = '農業の基礎知識がしっかり身についています。不正解だった問題の解説を振り返り、さらに理解を深めましょう。'; }
+    else if (pct >= 50) { icon = '🌱'; title = 'もう少し頑張ろう'; msg = '基本的な知識はあります。農業鑑定競技の過去問や参考書で、苦手分野を重点的に学習しましょう。'; }
+    else { icon = '🪴'; title = '再チャレンジしよう'; msg = '農業は奥深い学問です。焦らず基礎から学び直しましょう。解説をしっかり読んで理解を積み重ねていきましょう。'; }
+  }
+
+  // Build wrong answers list HTML
+  let wrongListHtml = '';
+  if (wrongCount > 0) {
+    const labels = ['A', 'B', 'C', 'D'];
+    let items = '';
+    wrongItems.forEach((item, i) => {
+      const q = item.question;
+      const chosenLabel = labels[item.chosenAnswer];
+      const correctLabel = labels[q.answer];
+      items += `
+        <div class="wrong-list-item">
+          <span class="wrong-q-num">問${item.originalIndex + 1}</span>
+          ${q.question}
+          <div class="wrong-your-answer">
+            あなたの解答: ${chosenLabel}. ${q.options[item.chosenAnswer]}　→　正解: ${correctLabel}. ${q.options[q.answer]}
+          </div>
+        </div>`;
+    });
+    wrongListHtml = `
+      <div class="wrong-list">
+        <div class="wrong-list-title">間違えた問題（${wrongCount}問）</div>
+        ${items}
+      </div>`;
+  }
+
+  // Build review button
+  let reviewBtnHtml = '';
+  if (wrongCount > 0) {
+    reviewBtnHtml = `<button class="btn btn-review" id="reviewBtn" style="font-size:1rem;padding:12px 32px;">📝 間違えた問題を復習（${wrongCount}問）</button>`;
+  }
+
+  const modeLabel = isReview ? '（復習モード）' : '';
+
+  res.innerHTML = `
+    <div class="result-card">
+      <div class="result-icon">${icon}</div>
+      <div class="result-title">${title}${modeLabel}</div>
+      <div class="result-score">${pct}点</div>
+      <div class="result-total">${score} / ${total} 問正解</div>
+      <div class="result-breakdown">
+        <div class="breakdown-item">
+          <div class="breakdown-num c">${score}</div>
+          <div class="breakdown-label">正解</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="breakdown-num w">${total - score}</div>
+          <div class="breakdown-label">不正解</div>
+        </div>
+      </div>
+      <div class="result-message">${msg}</div>
+      ${wrongListHtml}
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        ${reviewBtnHtml}
+        <button class="btn btn-primary" onclick="retryQuiz()" style="font-size:1rem;padding:12px 32px;">🔄 もう一度挑戦</button>
+        <button class="btn btn-secondary" onclick="backToStart()" style="font-size:1rem;padding:12px 32px;">⚙️ 設定を変える</button>
+      </div>
+    </div>
+  `;
+
+  // Attach review button handler
+  if (wrongCount > 0) {
+    document.getElementById('reviewBtn').onclick = () => startReview(wrongItems);
+  }
+}
+
+function retryQuiz() {
+  document.getElementById('resultArea').style.display = 'none';
+  startQuiz();
+}
+
+function backToStart() {
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'block';
+}
+</script>
+</body>
+</html>
